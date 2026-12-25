@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="hi"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jagdamba Telecom</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1565c0">
+<link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f1f5f9;padding-bottom:76px}
+header{background:#1565c0;color:#fff;padding:16px;position:sticky;top:0}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:#ffca28;font-weight:bold}
+.wrap{padding:12px;max-width:900px;margin:auto}
+input,select{width:100%;padding:13px;border:1px solid #ccc;border-radius:10px;margin:6px 0;font-size:16px}
+.chips{display:flex;gap:8px;overflow:auto;padding:10px 0}
+.chip{border:0;padding:9px 16px;border-radius:20px;background:#fff;font-weight:bold}
+.chip.on{background:#ff9800;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{background:#fff;border-radius:14px;padding:12px}
+.pic{height:110px;background:#dbeafe;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:52px}
+.price{color:#e65100;font-size:20px;font-weight:bold}
+.add{width:100%;background:#2e7d32;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:bold}
+.add:disabled{background:#999}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex}
+nav button{flex:1;background:none;border:0;padding:14px 4px;font-weight:bold}
+.page{display:none}.page.on{display:block}
+.box{background:#fff;border-radius:14px;padding:16px;margin:12px 0}
+.big{background:#ff9800;color:#fff;border:0;width:100%;padding:15px;border-radius:12px;font-size:17px;font-weight:bold}
+.row{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:10px 0}
+.adminlink{text-align:center;color:#999;padding:20px}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid #ddd;padding:8px}
+</style></head><body>
+<header><h1>JAGDAMBA TELECOM HYD</h1><p>MERCURY MOBILE PARTS</p></header>
+<div class="wrap">
+<section id="home" class="page on">
+<input id="search" placeholder="Item search karo..." oninput="render()">
+<div class="chips" id="chips"></div><div class="grid" id="grid"></div>
+<div class="adminlink" onclick="show('adminlogin')">Admin</div></section>
+<section id="cart" class="page"><div class="box"><h2>Cart</h2>
+<div id="cartlist"></div><h3 id="total"></h3>
+<input id="cname" placeholder="Customer Name">
+<input id="cphone" placeholder="Phone Number" type="tel">
+<button class="big" onclick="order()">Order Karo</button><p id="msg"></p></div></section>
+<section id="track" class="page"><div class="box">
+<h2>Tracking ID Se Status Dekho</h2>
+<input id="tid" placeholder="Tracking ID ya Phone dalo">
+<button class="big" onclick="track()">Status Dekho</button>
+<div id="tresult"></div></div></section>
+<section id="help" class="page"><div class="box"><h2>Help Desk</h2>
+<p><b>JAGDAMBA TELECOM HYD</b></p><p>Order, rate ya stock ke liye shop par sampark karo.</p></div></section>
+<section id="adminlogin" class="page"><div class="box"><h2>Admin Login</h2>
+<input id="auser" placeholder="Username">
+<input id="apass" type="password" placeholder="Password">
+<button class="big" onclick="login()">Login</button>
+<p>Demo: PRAKASH / admin123</p></div></section>
+<section id="admin" class="page">
+<div class="box"><h2>Admin Dashboard</h2><div id="stats"></div>
+<button class="big" onclick="loadOrders()">🔄 Order Refresh Karo</button>
+<h3>ITEM Add Karo</h3><input id="iname" placeholder="Item Name">
+<select id="icat"><option>【entity-SAMSUNG¦canonical_name=SAMSUNG】</option><option>【entity-OPPO¦canonical_name=OPPO】</option><option>【entity-VIVO¦canonical_name=VIVO】</option><option>MI</option><option>IPHONE</option></select>
+<input id="irate" type="number" placeholder="Rate">
+<select id="istock"><option>In Stock</option><option>Low Stock</option><option>Out of Stock</option></select>
+<button class="big" onclick="addItem()">Item Add Karo</button><div id="aitems"></div></div>
+<div class="box"><h3>ORDER List</h3><div id="aorders">Order load ho raha hai...</div></div></section>
+</div>
+<nav>
+<button onclick="show('home')">🏠 HOME</button>
+<button onclick="show('cart')">🛒 CART (<span id="badge">0</span>)</button>
+<button onclick="show('track')">📦 TRACKING</button>
+<button onclick="show('help')">☎ HELP</button>
+</nav>
+<script>
+const SHEET_URL="https://script.google.com/macros/s/AKfycbw-WhYTX7PfukJbeYHyvK4W_28RSakQmu8hgJzs4F1aeIBPqyywjkUbS1avAATj7W3RGw/exec";
+let items=JSON.parse(localStorage.jt_items||'null')||[
+{name:"SM A15 TFT MC COMBO",cat:"【entity-SAMSUNG¦canonical_name=SAMSUNG】",rate:1450,stock:"In Stock"},
+{name:"【entity-VIVO¦canonical_name=VIVO】 Y12 MC COMBO",cat:"【entity-VIVO¦canonical_name=VIVO】",rate:950,stock:"In Stock"},
+{name:"MI 12 5G MC COMBO",cat:"MI",rate:2100,stock:"In Stock"},
+{name:"IP 11 INCELL MNP COMBO",cat:"IPHONE",rate:1650,stock:"In Stock"},
+{name:"OP-A3S MC COMBO",cat:"【entity-OPPO¦canonical_name=OPPO】",rate:850,stock:"In Stock"},
+{name:"【entity-VIVO¦canonical_name=VIVO】 Y20 MC COMBO",cat:"【entity-VIVO¦canonical_name=VIVO】",rate:980,stock:"Low Stock"},
+{name:"SM M31 OLED COMBO",cat:"【entity-SAMSUNG¦canonical_name=SAMSUNG】",rate:1850,stock:"In Stock"},
+{name:"【entity-OPPO¦canonical_name=OPPO】 A53 MC COMBO",cat:"【entity-OPPO¦canonical_name=OPPO】",rate:1020,stock:"Out of Stock"}];
+let cart=JSON.parse(localStorage.jt_cart||'{}');
+let orders=[];
+let cat='ALL';
+const save=()=>{localStorage.jt_items=JSON.stringify(items);localStorage.jt_cart=JSON.stringify(cart)};
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById(id).classList.add('on');renderCart();if(id=='admin')loadOrders();window.scrollTo(0,0)}
+function render(){
+let cats=['ALL','【entity-SAMSUNG¦canonical_name=SAMSUNG】','【entity-OPPO¦canonical_name=OPPO】','【entity-VIVO¦canonical_name=VIVO】','MI','IPHONE'];
+chips.innerHTML=cats.map(c=>`<button class="chip ${c==cat?'on':''}" onclick="cat='${c}';render()">${c}</button>`).join('');
+let q=search.value.toLowerCase();
+grid.innerHTML=items.filter(i=>(cat=='ALL'||i.cat==cat)&&i.name.toLowerCase().includes(q)).map(i=>{let x=items.indexOf(i);return `<div class="card"><div class="pic">📱</div><h4>${i.name}</h4><div class="price">₹${i.rate}</div><p>${i.stock}</p><button class="add" ${i.stock=='Out of Stock'?'disabled':''} onclick="add(${x})">${i.stock=='Out of Stock'?'NO STOCK':'ADD TO CART'}</button></div>`}).join('')||'<p>Item nahi mila</p>';
+badge.textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function add(x){cart[x]=(cart[x]||0)+1;save();render();alert(items[x].name+' cart me dal gaya')}
+function chg(x,d){cart[x]+=d;if(cart[x]<=0)delete cart[x];save();render();renderCart()}
+function cartTotal(){return Object.entries(cart).reduce((s,[x,q])=>s+items[x].rate*q,0)}
+function renderCart(){let e=Object.entries(cart);
+cartlist.innerHTML=e.length?e.map(([x,q])=>`<div class="row"><div><b>${items[x].name}</b><br>₹${items[x].rate} x ${q} = ₹${items[x].rate*q}</div><div><button onclick="chg(${x},-1)">-</button> ${q} <button onclick="chg(${x},1)">+</button></div></div>`).join(''):'<p>Cart khali hai</p>';
+total.textContent='Total: ₹'+cartTotal()}
+async function order(){
+if(!cname.value||!cphone.value)return alert('Pehle Name aur Phone dalo');
+if(!Object.keys(cart).length)return alert('Cart khali hai');
+let id='JT'+Date.now().toString().slice(-8);
+let o={id:id,date:new Date().toLocaleString(),name:cname.value,phone:cphone.value,status:'Pending',total:cartTotal(),lines:Object.entries(cart).map(([x,q])=>({name:items[x].name,qty:q,rate:items[x].rate,amount:items[x].rate*q}))};
+msg.innerHTML='⏳ Order bhej raha hai, ruko...';
+try{await fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(o)});
+cart={};save();render();renderCart();
+msg.innerHTML='<b style="color:green">Order ho gaya!</b><br>Tracking ID: <b style="font-size:22px">'+id+'</b><br>Ye ID note kar lo, isi se status dikhega.';
+}catch(e){msg.innerHTML='<b style="color:red">Order nahi gaya, internet check karo</b>'}}
+async function track(){
+let q=tid.value.trim();if(!q)return alert('Tracking ID ya Phone dalo');
+tresult.innerHTML='<p>⏳ Status dekh raha hai...</p>';
+try{
+let r=await fetch(SHEET_URL+'?action=track&id='+encodeURIComponent(q));
+let d=await r.json();let o=d.order;
+tresult.innerHTML=o?`<div class="box"><p><b>Tracking ID:</b> ${o.id}</p><p><b>Customer:</b> ${o.name} | ${o.phone}</p><p><b>Status:</b> <b style="color:#e65100;font-size:20px">${o.status}</b></p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${o.lines.map(l=>`<tr><td>${l.name}</td><td>${l.qty}</td><td>₹${l.rate}</td><td>₹${l.amount}</td></tr>`).join('')}</table><h3>Total: ₹${o.total}</h3></div>`:'<p style="color:red">Order nahi mila, Tracking ID check karo</p>';
+}catch(e){tresult.innerHTML='<p style="color:red">Internet check karo</p>'}}
+function login(){if(auser.value=='PRAKASH'&&apass.value=='admin123')show('admin');else alert('Galat username ya password')}
+function addItem(){if(!iname.value||!irate.value)return alert('Item name aur rate dalo');
+items.unshift({name:iname.value.toUpperCase(),cat:icat.value,rate:+irate.value,stock:istock.value});save();render();renderAdmin();alert('Item add ho gaya')}
+function delItem(x){if(confirm('Item delete karu?')){items.splice(x,1);save();render();renderAdmin()}}
+async function setStatus(id,s){
+try{await fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({action:'status',id:id,status:s})});
+alert(id+' ka status '+s+' ho gaya');setTimeout(loadOrders,1500);
+}catch(e){alert('Internet check karo')}}
+async function loadOrders(){
+aorders.innerHTML='⏳ Order load ho raha hai...';
+try{
+let r=await fetch(SHEET_URL+'?action=orders');
+let d=await r.json();orders=d.orders||[];renderAdmin();
+}catch(e){aorders.innerHTML='<p style="color:red">Order load nahi hua, Refresh dabao</p>'}}
+function renderAdmin(){
+stats.innerHTML='<p><b>Total Item:</b> '+items.length+' | <b>Total Order:</b> '+orders.length+' | <b>Pending:</b> '+orders.filter(o=>o.status=='Pending').length+'</p>';
+aitems.innerHTML=items.map((i,x)=>`<div class="row"><span><b>${i.name}</b><br>₹${i.rate} | ${i.stock}</span><button onclick="delItem(${x})">Delete</button></div>`).join('');
+aorders.innerHTML=orders.length?orders.map(o=>`<div class="box"><b>${o.id}</b> | ${o.name} | ${o.phone}<br><small>${o.date}</small><br>${o.lines.map(l=>l.name+' x'+l.qty+' = ₹'+l.amount).join('<br>')}<br><b>Total ₹${o.total} | Status: ${o.status}</b><br><br><button onclick="setStatus('${o.id}','Approved')">Approve</button> <button onclick="setStatus('${o.id}','Packed')">Packed</button> <button onclick="setStatus('${o.id}','Dispatched')">Dispatched</button> <button onclick="setStatus('${o.id}','Rejected')">Reject</button></div>`).join(''):'<p>Abhi koi order nahi</p>'}
+if(location.search.includes('view=admin'))show('adminlogin');
+render();renderCart();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
