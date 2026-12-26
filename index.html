@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="hi"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jagdamba Telecom</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1565c0">
+<link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f1f5f9;padding-bottom:76px}
+header{background:#1565c0;color:#fff;padding:16px;position:sticky;top:0}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:#ffca28;font-weight:bold}
+#who{color:#fff;font-size:14px;margin-top:6px}
+.wrap{padding:12px;max-width:900px;margin:auto}
+input,select,textarea{width:100%;padding:13px;border:1px solid #ccc;border-radius:10px;margin:6px 0;font-size:16px}
+.chips{display:flex;gap:8px;overflow:auto;padding:10px 0}
+.chip{border:0;padding:9px 16px;border-radius:20px;background:#fff;font-weight:bold}
+.chip.on{background:#ff9800;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{background:#fff;border-radius:14px;padding:12px}
+.pic{height:110px;background:#dbeafe;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:52px}
+.price{color:#e65100;font-size:20px;font-weight:bold}
+.add{width:100%;background:#2e7d32;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:bold}
+.add:disabled{background:#999}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex}
+nav button{flex:1;background:none;border:0;padding:12px 2px;font-weight:bold;font-size:13px}
+.page{display:none}.page.on{display:block}
+.box{background:#fff;border-radius:14px;padding:16px;margin:12px 0}
+.big{background:#ff9800;color:#fff;border:0;width:100%;padding:15px;border-radius:12px;font-size:17px;font-weight:bold;margin:6px 0}
+.blue{background:#1565c0}.grey{background:#64748b}.red{background:#c62828}
+.row{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:10px 0}
+.adminlink{text-align:center;color:#999;padding:20px}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid #ddd;padding:8px}
+.tabs{display:flex;gap:8px}.tabs button{flex:1;padding:12px;border:0;border-radius:10px;font-weight:bold;background:#e2e8f0}
+.tabs button.on{background:#1565c0;color:#fff}
+</style></head><body>
+<header><h1>JAGDAMBA TELECOM HYD</h1><p>MERCURY MOBILE PARTS</p><div id="who"></div></header>
+<div class="wrap">
+<section id="home" class="page on">
+<input id="search" placeholder="Item search karo..." oninput="render()">
+<div class="chips" id="chips"></div><div class="grid" id="grid"></div>
+<div class="adminlink" onclick="show('adminlogin')">Admin</div></section>
+
+<section id="cart" class="page"><div class="box"><h2>Cart</h2>
+<div id="cartlist"></div><h3 id="total"></h3>
+<div id="cartuser"></div>
+<button class="big" onclick="order()">Order Karo</button><p id="msg"></p></div></section>
+
+<section id="track" class="page"><div class="box">
+<h2>Tracking ID Se Status Dekho</h2>
+<input id="tid" placeholder="Tracking ID ya Phone dalo">
+<button class="big" onclick="track()">Status Dekho</button>
+<div id="tresult"></div></div></section>
+
+<section id="account" class="page">
+<div id="authbox" class="box">
+<div class="tabs">
+<button id="tablogin" class="on" onclick="authTab('login')">Login</button>
+<button id="tabreg" onclick="authTab('reg')">Account Banao</button>
+</div>
+<div id="loginform">
+<h2>Customer Login</h2>
+<input id="lphone" placeholder="Phone Number" type="tel">
+<input id="lpass" type="password" placeholder="Password">
+<button class="big blue" onclick="custLogin()">Login Karo</button>
+</div>
+<div id="regform" style="display:none">
+<h2>Naya Account Banao</h2>
+<input id="rname" placeholder="Apna Naam">
+<input id="rphone" placeholder="Phone Number" type="tel">
+<input id="rpass" type="password" placeholder="Password banao">
+<input id="rpass2" type="password" placeholder="Password dobara dalo">
+<textarea id="raddr" placeholder="Pura Address (Dukan ka naam, Shahar, PIN)"></textarea>
+<button class="big" onclick="custRegister()">Account Banao</button>
+</div>
+<p id="authmsg"></p>
+</div>
+<div id="profilebox" style="display:none">
+<div class="box"><h2 id="pname"></h2><p id="pphone"></p>
+<textarea id="paddr" placeholder="Address"></textarea>
+<button class="big blue" onclick="saveAddress()">Address Save Karo</button>
+<button class="big grey" onclick="loadMyOrders()">🔄 My Orders Refresh</button>
+<button class="big red" onclick="custLogout()">Logout</button></div>
+<div class="box"><h3>Mere Order</h3><div id="myorders"></div></div>
+</div>
+</section>
+
+<section id="adminlogin" class="page"><div class="box"><h2>Admin Login</h2>
+<input id="auser" placeholder="Username">
+<input id="apass" type="password" placeholder="Password">
+<button class="big" onclick="login()">Login</button>
+<p>Demo: PRAKASH / admin123</p></div></section>
+
+<section id="admin" class="page">
+<div class="box"><h2>Admin Dashboard</h2><div id="stats"></div>
+<button class="big" onclick="loadOrders()">🔄 Order Refresh Karo</button>
+<h3>ITEM Add Karo</h3><input id="iname" placeholder="Item Name">
+<select id="icat"><option> 【entity-SAMSUNG¦canonical_name=SAMSUNG】</option><option> 【entity-OPPO¦canonical_name=OPPO】</option><option> 【entity-VIVO¦canonical_name=VIVO】</option><option>MI</option><option>IPHONE</option></select>
+<input id="irate" type="number" placeholder="Rate">
+<select id="istock"><option>In Stock</option><option>Low Stock</option><option>Out of Stock</option></select>
+<button class="big" onclick="addItem()">Item Add Karo</button><div id="aitems"></div></div>
+<div class="box"><h3>ORDER List</h3><div id="aorders">Order load ho raha hai...</div></div></section>
+</div>
+<nav>
+<button onclick="show('home')">🏠 HOME</button>
+<button onclick="show('cart')">🛒 CART (<span id="badge">0</span>)</button>
+<button onclick="show('track')">📦 TRACKING</button>
+<button onclick="show('account')">👤 ACCOUNT</button>
+</nav>
+<script>
+const SHEET_URL="https://script.google.com/macros/s/AKfycbw-WhYTX7PfukJbeYHyvK4W_28RSakQmu8hgJzs4F1aeIBPqyywjkUbS1avAATj7W3RGw/exec";
+let items=JSON.parse(localStorage.jt_items||'null')||[
+{name:"SM A15 TFT MC COMBO",cat:" 【entity-SAMSUNG¦canonical_name=SAMSUNG】",rate:1450,stock:"In Stock"},
+{name:" 【entity-VIVO¦canonical_name=VIVO】 Y12 MC COMBO",cat:" 【entity-VIVO¦canonical_name=VIVO】",rate:950,stock:"In Stock"},
+{name:"MI 12 5G MC COMBO",cat:"MI",rate:2100,stock:"In Stock"},
+{name:"IP 11 INCELL MNP COMBO",cat:"IPHONE",rate:1650,stock:"In Stock"},
+{name:"OP-A3S MC COMBO",cat:" 【entity-OPPO¦canonical_name=OPPO】",rate:850,stock:"In Stock"},
+{name:" 【entity-VIVO¦canonical_name=VIVO】 Y20 MC COMBO",cat:" 【entity-VIVO¦canonical_name=VIVO】",rate:980,stock:"Low Stock"},
+{name:"SM M31 OLED COMBO",cat:" 【entity-SAMSUNG¦canonical_name=SAMSUNG】",rate:1850,stock:"In Stock"},
+{name:" 【entity-OPPO¦canonical_name=OPPO】 A53 MC COMBO",cat:" 【entity-OPPO¦canonical_name=OPPO】",rate:1020,stock:"Out of Stock"}];
+let cart=JSON.parse(localStorage.jt_cart||'{}');
+let user=JSON.parse(localStorage.jt_user||'null');
+let orders=[];let cat='ALL';
+const save=()=>{localStorage.jt_items=JSON.stringify(items);localStorage.jt_cart=JSON.stringify(cart);
+if(user)localStorage.jt_user=JSON.stringify(user);else localStorage.removeItem('jt_user')};
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+document.getElementById(id).classList.add('on');renderCart();renderUser();
+if(id=='admin')loadOrders();if(id=='account'&&user)loadMyOrders();window.scrollTo(0,0)}
+function authTab(t){
+loginform.style.display=t=='login'?'block':'none';
+regform.style.display=t=='reg'?'block':'none';
+tablogin.className=t=='login'?'on':'';tabreg.className=t=='reg'?'on':''}
+async function postJSON(data){
+let r=await fetch(SHEET_URL,{method:'POST',body:JSON.stringify(data)});
+return await r.json()}
+async function custRegister(){
+if(!rname.value||!rphone.value||!rpass.value)return alert('Naam, Phone aur Password dalo');
+if(rphone.value.length<10)return alert('Phone number sahi dalo');
+if(rpass.value!==rpass2.value)return alert('Dono password ek jaise nahi hain');
+authmsg.innerHTML='⏳ Account ban raha hai...';
+try{
+let d=await postJSON({action:'register',name:rname.value,phone:rphone.value,password:rpass.value,address:raddr.value});
+if(d.ok){user={name:rname.value,phone:rphone.value,address:raddr.value};save();renderUser();
+authmsg.innerHTML='<b style="color:green">Account ban gaya, login ho gaya!</b>';show('home')}
+else authmsg.innerHTML='<b style="color:red">'+d.msg+'</b>';
+}catch(e){authmsg.innerHTML='<b style="color:red">Internet check karo</b>'}}
+async function custLogin(){
+if(!lphone.value||!lpass.value)return alert('Phone aur Password dalo');
+authmsg.innerHTML='⏳ Login ho raha hai...';
+try{
+let d=await postJSON({action:'login',phone:lphone.value,password:lpass.value});
+if(d.ok){user=d.user;save();renderUser();authmsg.innerHTML='';show('home');
+alert('Welcome '+user.name)}
+else authmsg.innerHTML='<b style="color:red">'+d.msg+'</b>';
+}catch(e){authmsg.innerHTML='<b style="color:red">Internet check karo</b>'}}
+function custLogout(){user=null;save();renderUser();show('home');alert('Logout ho gaya')}
+async function saveAddress(){
+user.address=paddr.value;save();
+try{await fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({action:'address',phone:user.phone,address:paddr.value})});
+alert('Address save ho gaya')}catch(e){alert('Internet check karo')}}
+function renderUser(){
+who.textContent=user?('👤 '+user.name+' | '+user.phone):'👤 Login nahi hai — ACCOUNT dabao';
+authbox.style.display=user?'none':'block';
+profilebox.style.display=user?'block':'none';
+if(user){pname.textContent=user.name;pphone.textContent='📞 '+user.phone;paddr.value=user.address||''}
+cartuser.innerHTML=user?('<p><b>Order is naam se jayega:</b><br>'+user.name+' | '+user.phone+'<br>'+(user.address||'')+'</p>')
+:('<p style="color:red"><b>Pehle login karo, phir order hoga.</b></p><button class="big blue" onclick="show(\'account\')">Login / Account Banao</button>')}
+async function loadMyOrders(){
+if(!user)return;myorders.innerHTML='⏳ Load ho
